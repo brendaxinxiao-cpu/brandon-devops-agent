@@ -1,0 +1,15 @@
+image: python:3.12-slim
+stages: [build, test, deploy]
+build:
+  stage: build
+  script: bash ci/build.sh
+test:
+  stage: test
+  script: bash ci/test.sh
+deploy-test:
+  stage: deploy
+  needs: [test]
+  when: manual
+  allow_failure: true
+  timeout: 3 minutes
+  script: RELEASE_SHA="$CI_COMMIT_SHA" python ci/smoke.py

@@ -1,0 +1,6 @@
+{
+ "projects": {
+  "brandon": {"platform":"github","repo":"brendaxinxiao-cpu/brandon-devops-agent","read":"GH_READ_TOKEN","write":"GH_DEPLOY_TOKEN","workflow":"ci.yml","default":"main"}
+ },
+ "targets":{"brandon":["test"]}
+}

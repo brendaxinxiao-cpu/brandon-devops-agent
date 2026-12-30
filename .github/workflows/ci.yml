@@ -1,0 +1,50 @@
+name: Brandon CI
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        required: true
+        type: string
+      environment:
+        required: true
+        type: choice
+        options: [test]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash ci/build.sh
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash ci/test.sh
+  deploy-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'test'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 ci/smoke.py
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}

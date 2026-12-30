@@ -1,5 +1,7 @@
 # Brandon DevOps Agent V1
 
+[简体中文](README.zh-CN.md)
+
 A local FastAPI assistant for native GitHub Actions and GitLab CI pipelines. Pushes run build and test independently of the agent. A human can approve an isolated test deployment. No production credentials or infrastructure are needed.
 
 ```mermaid

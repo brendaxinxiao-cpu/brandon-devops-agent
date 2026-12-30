@@ -1,4 +1,5 @@
 from typing import Literal, Protocol
+
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 
@@ -14,10 +15,20 @@ class Project(BaseModel):
 
     @model_validator(mode="after")
     def validate_project(self):
-        if self.read == self.write or any(x in (".", "..") for x in self.repo.split("/")):
+        if self.read == self.write or any(
+            x in (".", "..") for x in self.repo.split("/")
+        ):
             raise ValueError("Invalid credentials or path")
         if self.platform == "gitlab":
-            if not self.base or self.base.scheme != "https" or self.workflow != ".gitlab-ci.yml":
+            if (
+                not self.base
+                or self.base.scheme != "https"
+                or self.base.username
+                or self.base.password
+                or self.base.query
+                or self.base.fragment
+                or self.workflow != ".gitlab-ci.yml"
+            ):
                 raise ValueError("GitLab requires HTTPS base and .gitlab-ci.yml")
         elif self.workflow != "ci.yml" or self.repo.count("/") != 1:
             raise ValueError("Expected owner/repository and ci.yml")
@@ -38,7 +49,9 @@ class Status(BaseModel):
     id: int
     url: str
     raw: str
-    status: Literal["queued","running","success","failed","cancelled","skipped","unknown"]
+    status: Literal[
+        "queued", "running", "success", "failed", "cancelled", "skipped", "unknown"
+    ]
 
 
 class Run(Status):
@@ -54,7 +67,7 @@ class Job(Status):
 
 
 class Logs(BaseModel):
-    state: Literal["available","waiting","unavailable"]
+    state: Literal["available", "waiting", "unavailable"]
     text: str = ""
 
 
@@ -63,7 +76,9 @@ class Plan(BaseModel):
     branch: Branch
     workflow: str
     environment: Literal["test"]
-    operation: str = "Build, test and smoke-test a temporary HTTP service on the CI runner"
+    operation: str = (
+        "Build, test and smoke-test a temporary HTTP service on the CI runner"
+    )
     run_id: int
     job_id: int | None = None
     repo: str
